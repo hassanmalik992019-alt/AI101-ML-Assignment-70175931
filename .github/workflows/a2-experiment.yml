@@ -22,16 +22,19 @@ jobs:
           python-version: "3.11"
           cache: pip
       - name: Install experiment dependencies
-        run: python -m pip install --upgrade pip numpy pandas scikit-learn matplotlib seaborn ucimlrepo
+        run: python -m pip install --upgrade pip numpy pandas scikit-learn matplotlib seaborn ucimlrepo reportlab
       - name: Run A2 experiment against UCI dataset
         working-directory: A2_Concrete_Strength
         run: python A2_run.py
+      - name: Generate two-column PDF report from real outputs
+        working-directory: A2_Concrete_Strength
+        run: python ../build_reports.py A2
       - name: Commit reproducible experiment outputs
         if: success()
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add A2_Concrete_Strength/outputs/ A2_Concrete_Strength/figures/
+          git add A2_Concrete_Strength/outputs/ A2_Concrete_Strength/figures/ A2_Concrete_Strength/report/70175931_A2_Report.pdf
           if ! git diff --cached --quiet; then
             git commit -m "Add verified A2 experiment results [skip ci]"
             git push
