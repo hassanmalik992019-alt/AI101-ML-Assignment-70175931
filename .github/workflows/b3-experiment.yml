@@ -5,6 +5,7 @@ on:
     paths:
       - "B3_Clothing_Reviews/**"
       - "requirements.txt"
+      - "build_reports.py"
       - ".github/workflows/b3-experiment.yml"
 permissions:
   contents: write
