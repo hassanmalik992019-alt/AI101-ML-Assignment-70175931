@@ -2,11 +2,11 @@
 
 Repository for the two supplied AI-101 documents.
 
-## Assignment B — Midterm answers
-- `Midterm_AI101_Complete_Answers.md` — answers to every question and subpart in Q1, Q2 and Q3, preserving the paper's wording and printed marks.
+## Midterm assignment
+- `AI101_Midterm_Assignment.md` — answers to every question and subpart in Q1, Q2 and Q3, preserving the paper's wording and printed marks.
 - Note: the source paper's mark totals are internally inconsistent; the answer file records that without silently changing the paper.
 
-## Assignment A — Task A2: Predicting Concrete Compressive Strength
+## Task A2 — Predicting Concrete Compressive Strength
 - `Task_A2_Concrete/A2_notebook.ipynb` — guided notebook.
 - `Task_A2_Concrete/train.py` — reproducible regression pipeline.
 - `Task_A2_Concrete/REPORT_GUIDE.md` — instructions for transferring measured outputs into the supplied two-column PDF template.
