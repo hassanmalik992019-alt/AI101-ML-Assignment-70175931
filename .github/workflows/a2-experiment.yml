@@ -6,6 +6,8 @@ on:
       - "A2_Concrete_Strength/**"
       - ".github/workflows/a2-experiment.yml"
       - "requirements.txt"
+permissions:
+  contents: write
 jobs:
   train:
     runs-on: ubuntu-latest
@@ -21,6 +23,16 @@ jobs:
       - name: Run A2 experiment against UCI dataset
         working-directory: A2_Concrete_Strength
         run: python A2_run.py
+      - name: Commit reproducible experiment outputs
+        if: success()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add A2_Concrete_Strength/outputs/ A2_Concrete_Strength/figures/
+          if ! git diff --cached --quiet; then
+            git commit -m "Add verified A2 experiment results [skip ci]"
+            git push
+          fi
       - name: Upload A2 outputs and figures
         if: always()
         uses: actions/upload-artifact@v4
