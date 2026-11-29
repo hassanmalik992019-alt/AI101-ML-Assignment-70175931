@@ -57,4 +57,6 @@ jobs:
           path: |
             C3_Flickr8k_Captioning/outputs/
             C3_Flickr8k_Captioning/figures/
+            C3_Flickr8k_Captioning/C3_notebook.ipynb
+            C3_Flickr8k_Captioning/report/70175931_C3_Report.pdf
           if-no-files-found: warn
