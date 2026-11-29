@@ -1,0 +1,7 @@
+{
+  "Mean baseline": "No search parameters",
+  "Linear regression": "No search parameters",
+  "Ridge regression": {"model__alpha": 1},
+  "Random forest": {"model__max_depth": 24, "model__min_samples_leaf": 1, "model__n_estimators": 200},
+  "Histogram gradient boosting": {"model__learning_rate": 0.1, "model__max_iter": 250, "model__max_leaf_nodes": 15}
+}
