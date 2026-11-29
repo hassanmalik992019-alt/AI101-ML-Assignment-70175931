@@ -1,0 +1,6 @@
+model,MAE_MPa,RMSE_MPa,R2
+Histogram gradient boosting,3.310958,4.776624,0.909155
+Random forest,3.778209,5.050407,0.898443
+Linear regression,5.757758,7.315438,0.786923
+Ridge regression,5.769587,7.316842,0.786841
+Mean baseline,12.901767,15.859530,-0.001469
