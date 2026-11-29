@@ -9,7 +9,7 @@ import matplotlib.pyplot as plt
 import seaborn as sns
 from ucimlrepo import fetch_ucirepo
 from sklearn.model_selection import train_test_split, KFold, GridSearchCV, cross_val_score
-from sklearn.pipeline import Pipeline
+from sklearn.pipeline import Pipeline\nfrom sklearn.base import clone
 from sklearn.preprocessing import StandardScaler, PolynomialFeatures
 from sklearn.impute import SimpleImputer
 from sklearn.linear_model import LinearRegression, Ridge
@@ -85,15 +85,15 @@ err.groupby(pd.cut(err.age_days,[0,7,28,90,365,10000],include_lowest=True)).abso
 # Required feature engineering comparison: best model family, same split and same test observations.
 raw_model=fitted[best_name]
 raw_train=Xraw.loc[Xtr.index];raw_test=Xraw.loc[Xte.index]
-# Refit identical selected estimator with same tuned settings but raw feature matrix.
+# Refit the selected estimator family and its selected hyperparameters on raw features.
+raw_steps=[("impute",SimpleImputer())]
 if best_name=="PolynomialRidge":
-    raw_est=Pipeline([("impute",SimpleImputer()),("poly",PolynomialFeatures(include_bias=False,degree=raw_model.named_steps["poly"].degree)),("scale",StandardScaler()),("model",Ridge(alpha=raw_model.named_steps["model"].alpha))])
-elif best_name=="RandomForest":
-    raw_est=raw_model
-elif best_name=="HistGradientBoosting":
-    raw_est=raw_model
-else: raw_est=raw_model
-raw_est.fit(raw_train,ytr);raw_pred=raw_est.predict(raw_test)
+    raw_steps += [("poly",PolynomialFeatures(include_bias=False,degree=best.named_steps["poly"].degree)),("scale",StandardScaler())]
+elif best_name=="LinearRegression":
+    raw_steps += [("scale",StandardScaler())]
+raw_steps.append(("model",clone(best.named_steps["model"])))
+raw_est=Pipeline(raw_steps).fit(raw_train,ytr)
+raw_pred=raw_est.predict(raw_test)
 ablation={"selected_model":best_name,"same_test_rows":True,
  "raw_features_rmse":float(mean_squared_error(yte,raw_pred)**.5),
  "engineered_features_rmse":float(mean_squared_error(yte,pred)**.5)}
