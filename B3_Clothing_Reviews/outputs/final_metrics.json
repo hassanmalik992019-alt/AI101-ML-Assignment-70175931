@@ -1,0 +1,50 @@
+{
+  "features": "combined",
+  "model": "LogisticRegression",
+  "validation_macro_f1": 0.49387741557788656,
+  "test_accuracy": 0.6426258463350015,
+  "test_macro_f1": 0.5011973430045087,
+  "test_weighted_f1": 0.652751698600178,
+  "test_ordinal_mae": 0.4362672946717692,
+  "train_size": 15848,
+  "validation_size": 3396,
+  "test_size": 3397,
+  "seed": 42,
+  "confusion_matrix": [
+    [
+      57,
+      41,
+      24,
+      0,
+      1
+    ],
+    [
+      34,
+      88,
+      90,
+      18,
+      2
+    ],
+    [
+      39,
+      88,
+      191,
+      84,
+      22
+    ],
+    [
+      8,
+      35,
+      116,
+      373,
+      205
+    ],
+    [
+      10,
+      19,
+      39,
+      339,
+      1474
+    ]
+  ]
+}

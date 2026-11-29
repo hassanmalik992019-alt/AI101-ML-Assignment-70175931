@@ -1,0 +1,37 @@
+{
+  "source": "chibifire/kaggle-womens-ecom-clothing-reviews (CC0-1.0)",
+  "rows_after_drop_missing_review": 22641,
+  "columns": [
+    "row_id",
+    "Clothing ID",
+    "Age",
+    "Rating",
+    "Recommended IND",
+    "Positive Feedback Count",
+    "Title",
+    "Review Text",
+    "Division Name",
+    "Department Name",
+    "Class Name"
+  ],
+  "rating_distribution": {
+    "1": 821,
+    "2": 1549,
+    "3": 2823,
+    "4": 4908,
+    "5": 12540
+  },
+  "missing_values": {
+    "row_id": 0,
+    "Clothing ID": 0,
+    "Age": 0,
+    "Rating": 0,
+    "Recommended IND": 0,
+    "Positive Feedback Count": 0,
+    "Title": 2966,
+    "Review Text": 0,
+    "Division Name": 13,
+    "Department Name": 13,
+    "Class Name": 13
+  }
+}
