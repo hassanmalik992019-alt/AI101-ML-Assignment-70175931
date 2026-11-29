@@ -1,38 +1,21 @@
-# AI101 Machine Learning Assignment — Task A2 + Midterm
+# AI-101 Machine Learning Assignment
 
-Repository for the two supplied AI-101 documents.
+Student: Hassan Malik (confirm official spelling)  
+Roll number: 70175931  
+Section: [ENTER SECTION]
 
-## Midterm assignment
-- `AI101_Midterm_Assignment.md` — answers to every question and subpart in Q1, Q2 and Q3, preserving the paper's wording and printed marks.
-- Note: the source paper's mark totals are internally inconsistent; the answer file records that without silently changing the paper.
+## Required scope
+The supplied assignment requires one task from each pool for the graded 30 marks. All nine tasks are available for up to five bonus marks. This repository currently contains preliminary A2 work only. The remaining eight task implementations, executed notebooks, generated figures and nine compliant report PDFs are not yet complete.
 
-## Task A2 — Predicting Concrete Compressive Strength
-- `Task_A2_Concrete/A2_notebook.ipynb` — guided notebook.
-- `Task_A2_Concrete/train.py` — reproducible regression pipeline.
-- `Task_A2_Concrete/REPORT_GUIDE.md` — instructions for transferring measured outputs into the supplied two-column PDF template.
-- `Task_A2_Concrete/outputs/` — generated metrics, figures, model, predictions and report after running the pipeline.
-- `requirements.txt` — Python dependencies.
-- `.github/workflows/task-a2.yml` — runs the experiment on pushes affecting Task A2 and uploads the generated outputs as a workflow artifact.
+| Pool | Task options | Dataset |
+|---|---|---|
+| A | A1 Breast Cancer; A2 Concrete Strength; A3 Dry Bean | UCI datasets |
+| B | B1 Fake Job Postings; B2 Wine Reviews; B3 Clothing Reviews | Kaggle datasets |
+| C | C1 English–Urdu Translation; C2 XSum Summarisation; C3 Flickr8k Captioning | Hugging Face / Kaggle |
 
-## Run Task A2 locally
-```bash
-python -m venv .venv
-# Windows: .venv\\Scripts\\activate
-# macOS/Linux: source .venv/bin/activate
-pip install -r requirements.txt
-python Task_A2_Concrete/train.py
-```
+## Current status
+Existing files are retained. The A2 notebook has no saved execution outputs. Existing A2 metrics/report must be regenerated and independently checked before submission; static CSVs or prose are not proof that the notebook has run.
 
-The pipeline fetches UCI Concrete Compressive Strength (ID 165), removes exact duplicate rows, engineers water/cement ratio and log-age, uses a seeded 70/15/15 split, compares five regressors, tunes only on training data, selects by validation RMSE and reports all models on the same held-out test set. No metric is hard-coded or fabricated.
+Each attempted task needs an executed notebook, figures, data download instructions and an A4 IEEE-style double-column report (10 pt; up to two pages of content; disclosure/references may spill to page three). Every number must come from notebook output. Fit preprocessing on training data only, keep test data for final evaluation, cite sources, and disclose AI assistance. The instructor requires at least five meaningful commits per task and an annotated submission tag. See the supplied assignment PDF.
 
-**Dataset:** https://archive.ics.uci.edu/dataset/165/concrete+compressive+strength  
-**Citation:** Yeh, I.-C. (1998). *Concrete Compressive Strength* [Dataset]. UCI Machine Learning Repository. DOI: 10.24432/C5PK67. Licensed CC BY 4.0.
-
-## Before submitting
-1. Add your actual name and section to the notebook and report template.
-2. Run the Task A2 pipeline and inspect the generated metrics and plots.
-3. Transfer the measured values and figures into the course-provided two-column PDF template; the script generates a metrics-backed Markdown report, not a formatted PDF.
-4. Review the AI-use disclosure and edit it to accurately reflect your use and verification.
-5. Do not claim the experiment has been verified until you have inspected the successful run. Model predictions are not a substitute for laboratory testing.
-
-**Software reference:** Pedregosa et al. (2011), “Scikit-learn: Machine Learning in Python,” *JMLR*, 12, 2825–2830.
+This is not a completed submission. Add your official section, acquire data under its licence/terms, run and inspect experiments, create reports from real outputs, and ensure you can explain the work in a viva. Do not invent metrics or claim unrun experiments.
