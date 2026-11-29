@@ -8,7 +8,7 @@ from torch import nn
 from torch.utils.data import Dataset,DataLoader
 from torchvision import models,transforms
 from PIL import Image
-from nltk.translate.bleu_score import corpus_bleu,SmoothingFunction
+from nltk.translate.bleu_score import corpus_bleu,SmoothingFunction\nfrom transformers import BlipProcessor,BlipForConditionalGeneration
 SEED=42;random.seed(SEED);np.random.seed(SEED);torch.manual_seed(SEED)
 ROOT=Path(__file__).resolve().parent;D=ROOT/"data";O=ROOT/"outputs";F=ROOT/"figures";O.mkdir(exist_ok=True);F.mkdir(exist_ok=True)
 # Use the public Flickr8k CC0 repack with explicit 6k/1k/1k image splits.
@@ -84,4 +84,18 @@ for k in test_ids:
 smooth=SmoothingFunction().method1
 bleu={f"BLEU_{n}":corpus_bleu(refs,hyps,weights=tuple([1/n]*n+[0]*(4-n)),smoothing_function=smooth) for n in range(1,5)}
 ( O/"test_metrics.json").write_text(json.dumps({"bleu":bleu,"distinct_words":len(set(w for h in hyps for w in h)),"examples":examples},indent=2))
-print(bleu)
+print("CNN-LSTM",bleu)
+# Transfer-learning comparison: pretrained BLIP evaluated on the same untouched test images.
+processor=BlipProcessor.from_pretrained("Salesforce/blip-image-captioning-base")
+blip=BlipForConditionalGeneration.from_pretrained("Salesforce/blip-image-captioning-base").to(device).eval()
+blip_hyps=[]
+for i in range(0,len(test_ids),8):
+ batch_ids=test_ids[i:i+8]
+ ims=[Image.open(imgdir/k).convert("RGB") for k in batch_ids]
+ inputs=processor(images=ims,return_tensors="pt").to(device)
+ with torch.no_grad():
+  generated=blip.generate(**inputs,max_new_tokens=30,num_beams=3)
+ blip_hyps.extend([processor.decode(x,skip_special_tokens=True).lower().split() for x in generated])
+blip_bleu={f"BLEU_{n}":corpus_bleu(refs,blip_hyps,weights=tuple([1/n]*n+[0]*(4-n)),smoothing_function=smooth) for n in range(1,5)}
+(O/"model_comparison.json").write_text(json.dumps({"cnn_lstm":bleu,"pretrained_blip":blip_bleu,"test_images":len(test_ids),"metric_note":"NLTK corpus BLEU with smoothing method1; both systems use identical Flickr8k test split and five references."},indent=2))
+print("Pretrained BLIP",blip_bleu)
