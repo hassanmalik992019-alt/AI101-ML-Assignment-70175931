@@ -51,7 +51,7 @@ class Encoder(nn.Module):
   z,h=self.rnn(self.emb(x));return z,torch.tanh(self.bridge(torch.cat([h[-2],h[-1]],1))).unsqueeze(0)
 class Decoder(nn.Module):
  def __init__(self):
-  super().__init__();self.emb=nn.Embedding(V,256,padding_idx=0);self.att=nn.Linear(768,256);self.v=nn.Linear(256,1);self.rnn=nn.GRU(768,256,batch_first=True);self.out=nn.Linear(512,V)
+  super().__init__();self.emb=nn.Embedding(V,256,padding_idx=0);self.att=nn.Linear(768,256);self.v=nn.Linear(256,1);self.rnn=nn.GRU(768,256,batch_first=True);self.out=nn.Linear(768,V)
  def step(self,word,h,enc,mask):
   q=h[-1].unsqueeze(1).expand(-1,enc.size(1),-1);e=self.v(torch.tanh(self.att(torch.cat([q,enc],-1)))).squeeze(-1);e=e.masked_fill(~mask,-1e9);a=e.softmax(-1);ctx=torch.bmm(a.unsqueeze(1),enc)
   z,h=self.rnn(torch.cat([self.emb(word),ctx],-1),h);return self.out(torch.cat([z,ctx],-1)),h,a
