@@ -4,4 +4,4 @@ I used ChatGPT (OpenAI; model version shown in the ChatGPT interface) to inspect
 
 Student: Hassan Malik (verify official spelling)  
 Roll number: 70175931  
-Section: [ENTER SECTION]
+Section: BSES Section C
