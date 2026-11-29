@@ -1,7 +1,13 @@
-# C3 dataset access
+# C3 dataset — Flickr8k
 
-**Dataset:** Kaggle adityajn105/flickr8k
+The experiment automatically downloads the public Flickr8k image-caption repack:
 
-**Required experiments:** Download Flickr8k via Kaggle. Split by image 6000/1000/1091. Caption lengths/vocab before/after min-frequency 5; lowercase, strip punctuation, start/end tokens. Frozen ImageNet ResNet-50 encoder and cached features. Train merge CNN-LSTM decoder; second variation spatial attention or alternate CNN. Greedy vs beam k=3/5. Corpus BLEU-1..4 against all five references, loss curves, distinct-word count, six examples (3 good/3 poor) with images.
+- Hugging Face: https://huggingface.co/datasets/intro/flickr8k
+- License shown on the dataset card: CC0-1.0.
+- Official split counts in the repack: 6,000 train, 1,000 development, 1,000 test images.
+- Five human-written captions per image.
+- Original research citation: Hodosh, Young & Hockenmaier (2013), Framing Image Description as a Ranking Task, JAIR 47, 853–899.
 
-Download from the official source and follow its licence/terms. Do not commit raw datasets or credentials. For Kaggle, configure your own Kaggle API credentials outside this repository, then run `kaggle datasets download -d <dataset-slug> --unzip -p data/`. For UCI use `ucimlrepo`; for Hugging Face use `datasets.load_dataset` with the specified config. Record source/version, download date, raw/cleaned counts and citation in the notebook.
+The script downloads the dataset with datasets.load_dataset('intro/flickr8k'), saves image files into a local cache (not the Git repository), trains a ResNet50-feature + LSTM caption decoder, and evaluates a pretrained BLIP baseline on the same untouched test images. It caches CNN features under outputs/ to avoid recomputing them for every caption. A CUDA GPU is strongly recommended; CPU training can take a long time.
+
+The dataset's Hugging Face card lists the CC0-1.0 license and explicit train/dev/test splits. See the dataset card before reuse.
