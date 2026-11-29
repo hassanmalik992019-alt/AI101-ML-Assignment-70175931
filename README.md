@@ -2,7 +2,7 @@
 
 **Student:** Hassan Malik (verify official spelling)  
 **Roll number:** 70175931  
-**Section:** [ENTER SECTION]  
+**Section:** BSES Section C  
 **Repository:** https://github.com/hassanmalik992019-alt/AI101-ML-Assignment-70175931
 
 ## Attempted tasks
