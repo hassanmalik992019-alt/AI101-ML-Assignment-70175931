@@ -1,0 +1,44 @@
+name: C3 Flickr8k image captioning
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "C3_Flickr8k_Captioning/**"
+      - "requirements.txt"
+      - ".github/workflows/c3-experiment.yml"
+permissions:
+  contents: write
+jobs:
+  train:
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - name: Install CPU experiment dependencies
+        run: python -m pip install --upgrade pip numpy pandas datasets transformers torchvision torch nltk pillow
+      - name: Run full Flickr8k training and test evaluation
+        working-directory: C3_Flickr8k_Captioning
+        run: python C3_run.py
+      - name: Commit actual C3 metrics, model weights and plots
+        if: success()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add C3_Flickr8k_Captioning/outputs/ C3_Flickr8k_Captioning/figures/
+          if ! git diff --cached --quiet; then
+            git commit -m "Add verified C3 captioning results [skip ci]"
+            git push
+          fi
+      - name: Upload C3 outputs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: C3-captioning-results
+          path: |
+            C3_Flickr8k_Captioning/outputs/
+            C3_Flickr8k_Captioning/figures/
+          if-no-files-found: warn
