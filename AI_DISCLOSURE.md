@@ -1,7 +1,7 @@
 # AI Use Disclosure — AI-101
 
-I used ChatGPT (OpenAI; model version shown in the ChatGPT interface) to help inspect the assignment brief and repository, explain requirements, and plan the project. Any AI-assisted code, notebook cells, or report wording must be identified specifically before submission. I have not independently executed or verified unfinished experiments merely by preparing project files. I will run and inspect each experiment, verify the results against the course instructions and library documentation, and revise this disclosure to accurately describe what I personally checked. I take responsibility for understanding and defending all submitted work in a viva.
+I used ChatGPT (OpenAI; model version shown in the ChatGPT interface) to inspect the course assignment brief, plan the repository structure, draft task-specific notebook scaffolding, and prepare documentation. AI-assisted content includes repository documentation, task plans and starter notebook cells. I must identify and review all AI-assisted cells and wording before submission, run all experiments myself, verify outputs against the assignment and library documentation, and revise this statement to match the work I personally checked. All submitted experiments and results must be understood and defensible by me in a viva. I take responsibility for the final submission.
 
-Student: Hassan Malik (confirm official spelling)  
+Student: Hassan Malik (verify official spelling)  
 Roll number: 70175931  
 Section: [ENTER SECTION]
