@@ -1,0 +1,25 @@
+name: Python syntax check
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+jobs:
+  compile:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Compile task scripts
+        run: |
+          python -m py_compile A1_Breast_Cancer_Diagnosis/A1_run.py
+          python -m py_compile A2_Concrete_Strength/A2_run.py
+          python -m py_compile A3_Dry_Bean/A3_run.py
+          python -m py_compile B1_Fake_Job_Postings/B1_run.py
+          python -m py_compile B2_Wine_Reviews/B2_run.py
+          python -m py_compile B3_Clothing_Reviews/B3_run.py
+          python -m py_compile C1_English_Urdu_Translation/C1_run.py
+          python -m py_compile C2_XSum_Summarisation/C2_run.py
+          python -m py_compile C3_Flickr8k_Captioning/C3_run.py
