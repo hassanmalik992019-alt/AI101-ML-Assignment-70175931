@@ -41,6 +41,24 @@ device="cuda" if torch.cuda.is_available() else "cpu"
 tfm=transforms.Compose([transforms.Resize((224,224)),transforms.ToTensor(),transforms.Normalize([.485,.456,.406],[.229,.224,.225])])
 cnn=models.resnet50(weights=models.ResNet50_Weights.DEFAULT);encoder=nn.Sequential(*list(cnn.children())[:-1]).to(device).eval()
 for p in encoder.parameters():p.requires_grad=False
+# Extract each image feature exactly once; five captions share the cached vector.
+cache_path=O/"resnet50_features.npy"
+cache_keys=sorted(pairs)
+if cache_path.exists() and (O/"feature_keys.json").exists() and json.loads((O/"feature_keys.json").read_text())==cache_keys:
+ feat_cache=torch.from_numpy(np.load(cache_path)).float()
+else:
+ feats=[]
+ batch=[]
+ for idx,k in enumerate(cache_keys):
+  batch.append(tfm(Image.open(imgdir/k).convert("RGB")))
+  if len(batch)==32 or idx==len(cache_keys)-1:
+   with torch.no_grad():
+    z=encoder(torch.stack(batch).to(device)).flatten(1).cpu()
+   feats.append(z);batch=[]
+ feat_cache=torch.cat(feats,dim=0)
+ np.save(cache_path,feat_cache.numpy())
+ (O/"feature_keys.json").write_text(json.dumps(cache_keys))
+feature_index={k:i for i,k in enumerate(cache_keys)}
 class CapData(Dataset):
  def __init__(self,keys):self.items=[(k,c) for k in keys for c in pairs[k]]
  def __len__(self):return len(self.items)
@@ -48,8 +66,7 @@ class CapData(Dataset):
   k,c=self.items[i];im=Image.open(imgdir/k).convert("RGB")
   ids=[1]+[vocab.get(w,3) for w in c.split()[:MAXLEN-2]]+[2]
   ids=ids+[0]*(MAXLEN-len(ids))
-  with torch.no_grad():feat=encoder(tfm(im).unsqueeze(0).to(device)).flatten()
-  return feat.cpu(),torch.tensor(ids)
+  return feat_cache[feature_index[k]],torch.tensor(ids)
 class Decoder(nn.Module):
  def __init__(self):
   super().__init__();self.emb=nn.Embedding(V,256,padding_idx=0);self.init=nn.Linear(2048,512);self.lstm=nn.LSTM(256,512,batch_first=True);self.fc=nn.Linear(512,V)
