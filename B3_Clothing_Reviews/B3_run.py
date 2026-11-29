@@ -1,4 +1,4 @@
-"""B3 clothing review ratings; place Kaggle CSV in data/."""
+"""B3 clothing review ratings; downloads the public CC0 dataset automatically."""
 from pathlib import Path
 import json
 import numpy as np,pandas as pd
