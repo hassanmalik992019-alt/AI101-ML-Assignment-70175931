@@ -16,3 +16,4 @@ sacrebleu>=2.4
 rouge-score>=0.1.2
 Pillow>=10.0
 sentencepiece>=0.2
+nltk>=3.8
