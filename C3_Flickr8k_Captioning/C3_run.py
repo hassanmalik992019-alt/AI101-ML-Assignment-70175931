@@ -85,8 +85,7 @@ for epoch in range(10):
 torch.save(model.state_dict(),O/"cnn_lstm_decoder.pt")
 (O/"training_history.json").write_text(json.dumps({"train_loss":history,"seconds":time.time()-start,"device":device,"split_images":{"train":len(train_ids),"validation":len(val_ids),"test":len(test_ids)}},indent=2))
 def decode(image_id):
- im=Image.open(imgdir/image_id).convert("RGB")
- with torch.no_grad():feat=encoder(tfm(im).unsqueeze(0).to(device)).flatten()
+ feat=feat_cache[feature_index[image_id]].to(device)
  h=torch.tanh(model.init(feat)).unsqueeze(0);c=torch.zeros_like(h);word=1;out=[]
  for _ in range(MAXLEN):
   x=model.emb(torch.tensor([[word]],device=device));z,(h,c)=model.lstm(x,(h,c));word=int(model.fc(z[:,0]).argmax(-1))
