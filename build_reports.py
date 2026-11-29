@@ -96,6 +96,7 @@ def make(task):
  sec("References",esc(refs))
  dest=report/"70175931_"+task+"_Report.pdf";dest.parent.mkdir(parents=True,exist_ok=True)
  doc=TwoColumnDoc(str(dest));doc.build(story)
+ if doc.page>2:raise RuntimeError(f'Report exceeds two pages: {doc.page}')
  print(dest)
 if __name__=="__main__":
  if len(sys.argv)!=2 or sys.argv[1] not in TASKS:raise SystemExit("Usage: python build_reports.py A2|B3|C3")
