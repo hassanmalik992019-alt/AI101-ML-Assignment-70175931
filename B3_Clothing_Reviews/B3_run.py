@@ -39,13 +39,19 @@ def prep(mode):
 rows=[]
 for mode in ["structured","text","combined"]:
  for name,est in [("LogisticRegression",LogisticRegression(max_iter=2500,class_weight="balanced")),("LinearSVC",LinearSVC(class_weight="balanced"))]:
-  p=Pipeline([("features",prep(mode)),("model",est)]);p.fit(tr,ytr);pred=p.predict(te)
-  rows.append({"features":mode,"model":name,"accuracy":accuracy_score(yte,pred),"macro_f1":f1_score(yte,pred,average="macro"),"weighted_f1":f1_score(yte,pred,average="weighted"),"ordinal_mae":mean_absolute_error(yte,pred)})
-res=pd.DataFrame(rows);res.to_csv(O/"ablation_model_comparison.csv",index=False)
-bestrow=res.sort_values("macro_f1",ascending=False).iloc[0];metrics=bestrow.to_dict()
+  p=Pipeline([("features",prep(mode)),("model",est)]);p.fit(tr,ytr);predv=p.predict(va)
+  rows.append({"features":mode,"model":name,"val_accuracy":accuracy_score(yv,predv),"val_macro_f1":f1_score(yv,predv,average="macro"),"val_weighted_f1":f1_score(yv,predv,average="weighted"),"val_ordinal_mae":mean_absolute_error(yv,predv)})
+res=pd.DataFrame(rows).sort_values("val_macro_f1",ascending=False);res.to_csv(O/"validation_model_comparison.csv",index=False)
+bestrow=res.iloc[0]
 est=LogisticRegression(max_iter=2500,class_weight="balanced") if bestrow.model=="LogisticRegression" else LinearSVC(class_weight="balanced")
-p=Pipeline([("features",prep(bestrow.features)),("model",est)]).fit(tr,ytr);pred=p.predict(te)
-metrics["confusion_matrix"]=confusion_matrix(yte,pred,labels=[1,2,3,4,5]).tolist()
+# Refit once on train+validation; the held-out test split is used only for final evaluation.
+Xfit=pd.concat([tr,va]);yfit=pd.concat([ytr,yv])
+p=Pipeline([("features",prep(bestrow.features)),("model",est)]).fit(Xfit,yfit);pred=p.predict(te)
+metrics={"features":bestrow.features,"model":bestrow.model,"validation_macro_f1":float(bestrow.val_macro_f1),
+ "test_accuracy":accuracy_score(yte,pred),"test_macro_f1":f1_score(yte,pred,average="macro"),
+ "test_weighted_f1":f1_score(yte,pred,average="weighted"),"test_ordinal_mae":mean_absolute_error(yte,pred),
+ "train_size":int(len(tr)),"validation_size":int(len(va)),"test_size":int(len(te)),"seed":SEED,
+ "confusion_matrix":confusion_matrix(yte,pred,labels=[1,2,3,4,5]).tolist()}
 ( O/"final_metrics.json").write_text(json.dumps(metrics,indent=2))
 fig,ax=plt.subplots(figsize=(6,5));ax.imshow(metrics["confusion_matrix"]);ax.set(xticks=range(5),xticklabels=range(1,6),yticks=range(5),yticklabels=range(1,6),xlabel="Predicted rating",ylabel="True rating",title="5-class confusion matrix");fig.tight_layout();fig.savefig(F/"confusion_matrix.png",dpi=160);plt.close(fig)
 print(res.to_string(index=False));print(json.dumps(metrics,indent=2))
