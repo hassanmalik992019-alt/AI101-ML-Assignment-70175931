@@ -1,33 +1,41 @@
-# AI-101 — Machine Learning Assignment: Three Data Modalities
+# AI-101 Machine Learning Assignment — Hassan Malik
 
-**Student:** Hassan Malik (verify official spelling)  
 **Roll number:** 70175931  
 **Section:** BSES Section C  
+**University:** The University of Lahore  
 **Repository:** https://github.com/hassanmalik992019-alt/AI101-ML-Assignment-70175931
 
-## Attempted tasks
-This rebuild creates nine task workspaces to target the bonus. The three graded tasks must be one from each pool; list those three here after deciding which three you will defend in the viva. Other six are bonus attempts.
+## Scope
+This repository has workspaces and experiment scripts for all nine tasks in the instructor's Fall 2026 brief. The minimum graded submission is one task from each pool; nine fully completed tasks and nine reports are required for bonus eligibility. All nine are currently being prepared.
 
-| Pool | ID | Task | Notebook | Report |
-|---|---|---|---|---|
-| A | A1 | Breast Cancer Diagnosis | [Notebook](A1_Breast_Cancer_Diagnosis/A1_notebook.ipynb) | `A1_Breast_Cancer_Diagnosis/report/70175931_A1_Report.pdf` |
-| A | A2 | Concrete Compressive Strength | [Notebook](A2_Concrete_Strength/A2_notebook.ipynb) | `A2_Concrete_Strength/report/70175931_A2_Report.pdf` |
-| A | A3 | Dry Bean Variety Recognition | [Notebook](A3_Dry_Bean/A3_notebook.ipynb) | `A3_Dry_Bean/report/70175931_A3_Report.pdf` |
-| B | B1 | Fraudulent Job Posting Detection | [Notebook](B1_Fake_Job_Postings/B1_notebook.ipynb) | `B1_Fake_Job_Postings/report/70175931_B1_Report.pdf` |
-| B | B2 | Wine Critic Score Prediction | [Notebook](B2_Wine_Reviews/B2_notebook.ipynb) | `B2_Wine_Reviews/report/70175931_B2_Report.pdf` |
-| B | B3 | Clothing Review Star Ratings | [Notebook](B3_Clothing_Reviews/B3_notebook.ipynb) | `B3_Clothing_Reviews/report/70175931_B3_Report.pdf` |
-| C | C1 | English-to-Urdu Translation | [Notebook](C1_English_Urdu_Translation/C1_notebook.ipynb) | `C1_English_Urdu_Translation/report/70175931_C1_Report.pdf` |
-| C | C2 | Abstractive BBC News Summarisation | [Notebook](C2_XSum_Summarisation/C2_notebook.ipynb) | `C2_XSum_Summarisation/report/70175931_C2_Report.pdf` |
-| C | C3 | Flickr8k Image Captioning | [Notebook](C3_Flickr8k_Captioning/C3_notebook.ipynb) | `C3_Flickr8k_Captioning/report/70175931_C3_Report.pdf` |
+| Pool | ID | Task | Dataset |
+|---|---|---|---|
+| A | A1 | Breast Cancer Diagnosis | UCI / scikit-learn |
+| A | A2 | Concrete Strength | UCI ID 165 |
+| A | A3 | Dry Bean Varieties | UCI ID 602 |
+| B | B1 | Fake Job Postings | EMSCAD / Kaggle |
+| B | B2 | Wine Review Scores | WineEnthusiast / Kaggle |
+| B | B3 | Clothing Review Ratings | Women's E-Commerce / Kaggle |
+| C | C1 | English-to-Urdu Translation | OPUS-100 en-ur |
+| C | C2 | News Summarisation | XSum |
+| C | C3 | Image Captioning | Flickr8k |
 
-## Folder contents
-Each task folder contains one notebook, `data/README.md`, `figures/`, and `report/` with a report source template. Dataset files and model checkpoints are excluded from Git.
+## Files and execution
+Each task has a notebook, a Python experiment script, a `data/README.md`, a `figures/` directory, and a `report/source/report.tex` template. For each task, open its folder and run its notebook top-to-bottom. Install root dependencies with `pip install -r requirements.txt`. Put the downloaded datasets in that task's `data/` directory as described in its data README. Do not commit raw datasets, API keys, or large model weights.
 
-## Run
-Python 3.11. Install `requirements.txt`. For Kaggle data, configure your own Kaggle account and download according to each task's data README. For Pool C, use Google Colab/Kaggle GPU and save checkpoints each epoch. Run each notebook top-to-bottom and commit the executed notebook with outputs.
+A1/A2/A3 use UCI or scikit-learn data loaders. B1/B2/B3 require the corresponding Kaggle CSV downloaded with the student's own Kaggle account. C1/C2 require Hugging Face datasets and pretrained model downloads; C3 requires the Flickr8k image and caption files. C tasks require a GPU for practical training.
 
-## Reproducibility and integrity
-Seed=42. Fit every scaler, imputer, encoder, vectorizer and tokenizer on training data only. Use the test set once. All metrics and figures must come from notebook outputs; no result is pre-filled or fabricated. Cite datasets/papers/adapted code. Read and understand all code and be ready to explain it in a viva. Disclose AI use in every report and in `AI_DISCLOSURE.md`.
+## Important completion status — read before submission
+**This repository is not yet a finished or verified assignment submission.** Experiment scripts and notebook launchers have been added, but they have not been executed end-to-end against all source datasets in the student's environment. No final task PDF reports or verified test metrics have been supplied. Some task-specific rubric items still need completion/verification in the scripts (including all required comparisons, analysis and visualisations). Do not submit this repository as complete until every selected notebook runs, all rubric requirements are satisfied, the report values are copied from real outputs, and the reports are checked.
 
-## Completion status
-This repository structure is a fresh rebuild. The notebooks contain task-specific experiment plans and execution cells; they still need dataset access, full training runs, saved outputs, analysis and report PDFs. Kaggle credentials and GPU runtime are not available to this GitHub integration, so no claim is made that those experiments have run.
+## Required final steps from the assignment PDF
+1. Execute all nine notebooks if claiming the all-nine bonus; otherwise complete at least one from each pool.
+2. For every attempted task, save the executed notebook with outputs, generated figures, and `report/70XXXXXX_<TASKID>_Report.pdf` (replace with roll 70175931).
+3. Each report must use A4, 10-pt IEEE double-column layout, at most two pages of content, mandatory sections in the instructor's order, at least one table and one figure, AI disclosure and references.
+4. Confirm every reported value matches notebook output; no fabricated metrics or figures.
+5. Make at least five meaningful commits per task while actually working. Add an annotated `submission` tag after final verification.
+6. Follow the instructor's visibility instructions: keep private while working, make public at submission time, verify in an incognito browser, and share the link with the Class Representative.
+7. The assignment deadline printed in the brief is Monday, 30 November 2026.
+
+## Academic integrity and AI disclosure
+AI assistance is permitted but must be disclosed per task. Read `AI_DISCLOSURE.md`, update it to list exactly which code/report sections were AI-assisted and how you personally verified them. You must understand and be able to explain all work in the viva.
