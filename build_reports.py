@@ -69,7 +69,7 @@ def make(task):
   refs="Hodosh, M., Young, P. and Hockenmaier, J. (2013), Framing Image Description as a Ranking Task, Journal of Artificial Intelligence Research 47, 853–899; Flickr8k CC0-1.0 repack, intro/flickr8k."
  else:raise ValueError(task)
  styles=getSampleStyleSheet()
- styles.add(ParagraphStyle(name="Body2",parent=styles["BodyText"],fontName="Helvetica",fontSize=9.3,leading=11.2,spaceAfter=3))
+ styles.add(ParagraphStyle(name="Body2",parent=styles["BodyText"],fontName="Helvetica",fontSize=10,leading=11.5,spaceAfter=3))
  styles.add(ParagraphStyle(name="Head2",parent=styles["Heading2"],fontName="Helvetica-Bold",fontSize=10.5,leading=12,spaceBefore=4,spaceAfter=2))
  styles.add(ParagraphStyle(name="Title2",parent=styles["Title"],fontName="Helvetica-Bold",fontSize=14,leading=16,alignment=TA_CENTER,spaceAfter=4))
  story=[Paragraph(esc(title),styles["Title2"]),Paragraph("Hassan Malik | Roll 70175931 | BSES Section C | The University of Lahore",styles["Body2"])]
@@ -90,7 +90,7 @@ def make(task):
  for name in imgs:
   p=fig/name
   if p.exists():
-   im=Image(str(p));im._restrictSize(245,105);story.append(im);story.append(Spacer(1,3))
+   im=Image(str(p));im._restrictSize(245,90);story.append(im);story.append(Spacer(1,3))
  sec("7. Conclusion",{"A2":"The selected model's held-out metrics quantify prediction accuracy on the fixed test split. The residual and feature-ablation outputs should be used to discuss generalization and the contribution of engineered inputs.","B3":"The validation-selected classifier was evaluated on a separate test set. Macro-F1 and ordinal MAE jointly describe class balance and rating-distance errors; confusion-matrix patterns identify common rating confusions.","C3":"The comparison measures caption overlap against multiple human references. BLEU does not fully capture semantic correctness, so example captions and qualitative error inspection remain important."}[task])
  sec("AI Use Disclosure","ChatGPT assisted with code drafting, experiment workflow and report generation. Metrics and plots in this document are read from the task's executed output files. The student must review the code, verify the results and be prepared to explain the methodology; this report does not claim independent student verification.")
  sec("References",esc(refs))
