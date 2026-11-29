@@ -41,7 +41,13 @@ jobs:
           git add B3_Clothing_Reviews/outputs/ B3_Clothing_Reviews/figures/ B3_Clothing_Reviews/B3_notebook.ipynb B3_Clothing_Reviews/report/70175931_B3_Report.pdf
           if ! git diff --cached --quiet; then
             git commit -m "Add verified B3 experiment results [skip ci]"
-            git push
+            for attempt in 1 2 3 4 5; do
+              git fetch origin main
+              git rebase origin/main
+              if git push; then exit 0; fi
+              sleep 3
+            done
+            exit 1
           fi
       - name: Upload B3 outputs and figures
         if: always()
