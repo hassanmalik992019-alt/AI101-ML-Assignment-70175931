@@ -23,6 +23,8 @@ jobs:
           python -m py_compile C1_English_Urdu_Translation/C1_run.py
           python -m py_compile C2_XSum_Summarisation/C2_run.py
           python -m py_compile C3_Flickr8k_Captioning/C3_run.py
+      - name: Compile report generator
+        run: python -m py_compile build_reports.py
       - name: Validate notebook JSON and required task files
         run: |
           python - <<'PY'
