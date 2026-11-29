@@ -15,9 +15,12 @@ from sklearn.svm import LinearSVC
 from sklearn.ensemble import RandomForestClassifier
 from sklearn.metrics import accuracy_score,f1_score,mean_absolute_error,confusion_matrix
 SEED=42;ROOT=Path(__file__).resolve().parent;D=ROOT/"data";O=ROOT/"outputs";F=ROOT/"figures";O.mkdir(exist_ok=True);F.mkdir(exist_ok=True)
-paths=list(D.glob("*.csv"))
-if not paths: raise FileNotFoundError("Download nicapotato/womens-ecommerce-clothing-reviews CSV into data/.")
-df=pd.read_csv(paths[0]);df=df.dropna(subset=["Review Text"]).copy()
+# Public CC0-1.0 repack of the original Kaggle dataset; no Kaggle credentials required.
+from datasets import load_dataset
+raw=load_dataset("chibifire/kaggle-womens-ecom-clothing-reviews",split="train")
+df=raw.to_pandas().rename(columns={"review_text":"Review Text","title":"Title","rating":"Rating","clothing_id":"Clothing ID","age":"Age","positive_feedback_count":"Positive Feedback Count","division_name":"Division Name","department_name":"Department Name","class_name":"Class Name","recommended_ind":"Recommended IND"})
+df=df.dropna(subset=["Review Text"]).copy()
+(O/"dataset_statistics.json").write_text(json.dumps({"source":"chibifire/kaggle-womens-ecom-clothing-reviews (CC0-1.0)","rows_after_drop_missing_review":int(len(df)),"columns":list(df.columns),"rating_distribution":{str(k):int(v) for k,v in df["Rating"].value_counts().sort_index().items()},"missing_values":{str(k):int(v) for k,v in df.isna().sum().items()}},indent=2))
 df["__text__"]=(df.get("Title",pd.Series("",index=df.index)).fillna("").astype(str)+" "+df["Review Text"].fillna("").astype(str)).str.strip()
 y=df["Rating"].astype(int); forbidden=["Recommended IND","Rating","Review Text","Title","__text__","Unnamed: 0"]
 X=df.drop(columns=forbidden,errors="ignore")
