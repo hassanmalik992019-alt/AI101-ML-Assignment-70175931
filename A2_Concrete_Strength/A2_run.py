@@ -74,7 +74,7 @@ for name,(pipe,grid) in models.items():
     rows.append({"model":name,"best_params":json.dumps(params,default=str),"cv_rmse_mean":cvmean,"cv_rmse_std":cvstd,
       "test_mae":mean_absolute_error(yte,p),"test_rmse":mean_squared_error(yte,p)**.5,"test_r2":r2_score(yte,p)})
 results=pd.DataFrame(rows).sort_values("test_rmse");results.to_csv(OUT/"model_comparison.csv",index=False)
-best_name=results.iloc[0]["model"];best=fitted[best_name];pred=best.predict(Xte)
+best_name=results.sort_values("cv_rmse_mean").iloc[0]["model"];best=fitted[best_name];pred=best.predict(Xte)
 metrics={"selected_model":best_name,"test_mae":float(mean_absolute_error(yte,pred)),"test_rmse":float(mean_squared_error(yte,pred)**.5),"test_r2":float(r2_score(yte,pred)),
          "train_size":len(Xtr),"test_size":len(Xte),"seed":SEED}
 (OUT/"final_metrics.json").write_text(json.dumps(metrics,indent=2))
