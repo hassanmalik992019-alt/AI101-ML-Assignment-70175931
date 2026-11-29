@@ -6,6 +6,7 @@ on:
       - "A2_Concrete_Strength/**"
       - ".github/workflows/a2-experiment.yml"
       - "requirements.txt"
+      - "build_reports.py"
 permissions:
   contents: write
 concurrency:
