@@ -1,0 +1,9 @@
+{
+  "selected_model": "HistGradientBoosting",
+  "test_mae": 2.8302809290864532,
+  "test_rmse": 4.120490493695528,
+  "test_r2": 0.9341095679122134,
+  "train_size": 824,
+  "test_size": 206,
+  "seed": 42
+}

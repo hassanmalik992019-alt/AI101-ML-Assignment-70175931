@@ -1,0 +1,6 @@
+{
+  "selected_model": "HistGradientBoosting",
+  "same_test_rows": true,
+  "raw_features_rmse": 4.488851165985261,
+  "engineered_features_rmse": 4.120490493695528
+}

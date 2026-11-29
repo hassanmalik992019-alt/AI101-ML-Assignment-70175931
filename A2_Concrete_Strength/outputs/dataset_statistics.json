@@ -1,0 +1,19 @@
+{
+  "n_samples": 1030,
+  "n_original_features": 8,
+  "n_engineered_features": 2,
+  "target_min": 2.33,
+  "target_median": 34.445,
+  "target_mean": 35.817961165048544,
+  "target_max": 82.6,
+  "missing_values": {
+    "Cement": 0,
+    "Blast Furnace Slag": 0,
+    "Fly Ash": 0,
+    "Water": 0,
+    "Superplasticizer": 0,
+    "Coarse Aggregate": 0,
+    "Fine Aggregate": 0,
+    "Age": 0
+  }
+}
