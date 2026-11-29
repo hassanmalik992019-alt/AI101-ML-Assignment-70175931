@@ -23,10 +23,13 @@ jobs:
           python-version: "3.11"
           cache: pip
       - name: Install B3 dependencies
-        run: python -m pip install --upgrade pip numpy pandas scikit-learn matplotlib datasets pyarrow reportlab
+        run: python -m pip install --upgrade pip nbconvert ipykernel numpy pandas scikit-learn matplotlib datasets pyarrow reportlab
       - name: Run B3 experiment using public CC0 dataset
         working-directory: B3_Clothing_Reviews
         run: python B3_run.py
+      - name: Execute B3 notebook and save cell outputs
+        working-directory: B3_Clothing_Reviews
+        run: jupyter nbconvert --to notebook --execute --inplace --ExecutePreprocessor.timeout=3600 B3_notebook.ipynb
       - name: Generate two-column PDF report from real outputs
         working-directory: B3_Clothing_Reviews
         run: python ../build_reports.py B3
@@ -35,7 +38,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add B3_Clothing_Reviews/outputs/ B3_Clothing_Reviews/figures/ B3_Clothing_Reviews/report/70175931_B3_Report.pdf
+          git add B3_Clothing_Reviews/outputs/ B3_Clothing_Reviews/figures/ B3_Clothing_Reviews/B3_notebook.ipynb B3_Clothing_Reviews/report/70175931_B3_Report.pdf
           if ! git diff --cached --quiet; then
             git commit -m "Add verified B3 experiment results [skip ci]"
             git push
