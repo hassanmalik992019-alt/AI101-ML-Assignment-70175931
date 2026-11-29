@@ -2,7 +2,7 @@
 from pathlib import Path
 import re,json,random,time
 from collections import Counter
-import numpy as np,pandas as pd
+import numpy as np,pandas as pd\nimport matplotlib\nmatplotlib.use('Agg')\nimport matplotlib.pyplot as plt
 import torch
 from torch import nn
 from torch.utils.data import Dataset,DataLoader
@@ -34,6 +34,10 @@ train_ids=split_ids["train"];val_ids=split_ids["dev"];test_ids=split_ids["test"]
 if (len(train_ids),len(val_ids),len(test_ids)) != (6000,1000,1000):
  print("Dataset split counts:",len(train_ids),len(val_ids),len(test_ids))
 (O/"dataset_statistics.json").write_text(json.dumps({"source":"intro/flickr8k (Hugging Face; CC0-1.0 repack)","train_images":len(train_ids),"validation_images":len(val_ids),"test_images":len(test_ids),"captions_per_image":5,"total_captions":sum(map(len,pairs.values()))},indent=2))
+# Caption length EDA from training captions only.
+train_lengths=[len(c.split()) for k in train_ids for c in pairs[k]]
+pd.DataFrame({"caption_words":train_lengths}).describe().to_csv(O/"caption_length_statistics.csv")
+fig,ax=plt.subplots(figsize=(6,4));ax.hist(train_lengths,bins=30);ax.set(xlabel="Caption length (words)",ylabel="Frequency",title="Flickr8k training caption lengths");fig.tight_layout();fig.savefig(F/"caption_length_distribution.png",dpi=160);plt.close(fig)
 freq=Counter(w for i in train_ids for c in pairs[i] for w in c.split());vocab={"<pad>":0,"<start>":1,"<end>":2,"<unk>":3}
 for w,n in freq.items():
  if n>=5:vocab[w]=len(vocab)
