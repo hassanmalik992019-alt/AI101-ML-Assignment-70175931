@@ -6,6 +6,8 @@ on:
       - "B3_Clothing_Reviews/**"
       - "requirements.txt"
       - ".github/workflows/b3-experiment.yml"
+permissions:
+  contents: write
 jobs:
   train:
     runs-on: ubuntu-latest
@@ -21,6 +23,16 @@ jobs:
       - name: Run B3 experiment using public CC0 dataset
         working-directory: B3_Clothing_Reviews
         run: python B3_run.py
+      - name: Commit reproducible experiment outputs
+        if: success()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add B3_Clothing_Reviews/outputs/ B3_Clothing_Reviews/figures/
+          if ! git diff --cached --quiet; then
+            git commit -m "Add verified B3 experiment results [skip ci]"
+            git push
+          fi
       - name: Upload B3 outputs and figures
         if: always()
         uses: actions/upload-artifact@v4
