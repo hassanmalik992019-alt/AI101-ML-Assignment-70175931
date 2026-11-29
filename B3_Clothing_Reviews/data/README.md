@@ -1,7 +1,10 @@
-# B3 dataset access
+# B3 dataset — Women's Clothing E-Commerce Reviews
 
-**Dataset:** Kaggle nicapotato/womens-ecommerce-clothing-reviews
+The experiment downloads the public CC0-1.0 repack of the original Kaggle dataset automatically:
 
-**Required experiments:** Download Kaggle CSV. Drop empty review text and merge title/text. Explicitly exclude Recommended IND (target leakage). EDA rating distribution, length/rating, age, department. Stratified 70/15/15. TF-IDF plus Age, log1p feedback, length, one-hot Division/Department/Class. LogisticRegression, LinearSVC, RandomForest; class-weight comparison. Structured/text/combined ablation. Reframe 1-2 negative, 3 neutral, 4-5 positive. Report accuracy, macro/weighted F1, per-class recall, 5x5 confusion and ordinal MAE; three error examples.
+- Hugging Face: https://huggingface.co/datasets/chibifire/kaggle-womens-ecom-clothing-reviews
+- Original source: https://www.kaggle.com/datasets/nicapotato/womens-ecommerce-clothing-reviews
+- 23,486 review rows; columns include rating, review text/title, age, clothing ID, recommendation indicator and product taxonomy.
+- The source is released under CC0-1.0; cite the upstream Kaggle dataset and the Hugging Face repack.
 
-Download from the official source and follow its licence/terms. Do not commit raw datasets or credentials. For Kaggle, configure your own Kaggle API credentials outside this repository, then run `kaggle datasets download -d <dataset-slug> --unzip -p data/`. For UCI use `ucimlrepo`; for Hugging Face use `datasets.load_dataset` with the specified config. Record source/version, download date, raw/cleaned counts and citation in the notebook.
+No Kaggle password or token is required. The script uses datasets.load_dataset and writes actual dataset statistics under outputs/dataset_statistics.json. The target is the five-level ordinal Rating. Do not use Recommended IND as an input feature because it is a related outcome and may leak target information.
