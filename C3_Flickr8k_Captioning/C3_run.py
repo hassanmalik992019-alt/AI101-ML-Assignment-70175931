@@ -11,18 +11,28 @@ from PIL import Image
 from nltk.translate.bleu_score import corpus_bleu,SmoothingFunction
 SEED=42;random.seed(SEED);np.random.seed(SEED);torch.manual_seed(SEED)
 ROOT=Path(__file__).resolve().parent;D=ROOT/"data";O=ROOT/"outputs";F=ROOT/"figures";O.mkdir(exist_ok=True);F.mkdir(exist_ok=True)
-capfiles=list(D.rglob("captions.txt"))+list(D.rglob("Flickr8k.token.txt"))
-imgdirs=[p for p in D.rglob("*") if p.is_dir() and any(x.suffix.lower() in (".jpg",".jpeg") for x in list(p.glob("*.jpg"))[:1])]
-if not capfiles or not imgdirs: raise FileNotFoundError("Download Flickr8k; put captions.txt and the Images directory under data/.")
-capfile=capfiles[0];imgdir=imgdirs[0]
-pairs={}
-for line in capfile.read_text(encoding="utf-8").splitlines():
- if "\t" not in line:continue
- image,caption=line.split("\t",1);image=image.split("#")[0]
- caption=re.sub(r"[^a-zA-Z ]"," ",caption.lower());caption=" ".join(caption.split())
- if caption:pairs.setdefault(image,[]).append(caption)
-ids=sorted([i for i in pairs if (imgdir/i).exists()]);random.Random(SEED).shuffle(ids)
-train_ids,val_ids,test_ids=ids[:6000],ids[6000:7000],ids[7000:8091]
+# Use the public Flickr8k CC0 repack with explicit 6k/1k/1k image splits.
+# Each record includes a decoded image and five human reference captions.
+from datasets import load_dataset
+hf=load_dataset("intro/flickr8k")
+imgdir=D/"hf_images";imgdir.mkdir(parents=True,exist_ok=True)
+pairs={};split_ids={"train":[],"dev":[],"test":[]}
+for split in ("train","dev","test"):
+ for i,row in enumerate(hf[split]):
+  name=row.get("file_name") or f"{split}_{i:05d}.jpg"
+  if not name.lower().endswith((".jpg",".jpeg")):name += ".jpg"
+  image=row["image"].convert("RGB")
+  dest=imgdir/name
+  if not dest.exists():image.save(dest,quality=95)
+  caps=[row[f"caption_{j}"] for j in range(5) if row.get(f"caption_{j}")]
+  caps=[" ".join(re.sub(r"[^a-zA-Z ]"," ",x.lower()).split()) for x in caps]
+  caps=[x for x in caps if x]
+  if caps:
+   pairs[name]=caps;split_ids[split].append(name)
+train_ids=split_ids["train"];val_ids=split_ids["dev"];test_ids=split_ids["test"]
+if (len(train_ids),len(val_ids),len(test_ids)) != (6000,1000,1000):
+ print("Dataset split counts:",len(train_ids),len(val_ids),len(test_ids))
+(O/"dataset_statistics.json").write_text(json.dumps({"source":"intro/flickr8k (Hugging Face; CC0-1.0 repack)","train_images":len(train_ids),"validation_images":len(val_ids),"test_images":len(test_ids),"captions_per_image":5,"total_captions":sum(map(len,pairs.values()))},indent=2))
 freq=Counter(w for i in train_ids for c in pairs[i] for w in c.split());vocab={"<pad>":0,"<start>":1,"<end>":2,"<unk>":3}
 for w,n in freq.items():
  if n>=5:vocab[w]=len(vocab)
