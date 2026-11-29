@@ -62,9 +62,9 @@ def make(task):
   for name,d in [("CNN-LSTM",m["cnn_lstm"]),("Pretrained BLIP",m["pretrained_blip"])]:
    rows.append([name]+[fmt(d[f"BLEU_{n}"],4) for n in range(1,5)])
   ds=f"Flickr8k CC0-1.0 repack: {stats['train_images']} train, {stats['validation_images']} development and {stats['test_images']} test images, each with five reference captions."
-  method=f"A frozen ImageNet-pretrained ResNet50 extracts image features once per image; a trained LSTM decoder learns captions for ten epochs. A pretrained Salesforce BLIP base model is evaluated on the identical untouched test split. Device: {hist['device']}; training time {fmt(hist['seconds'],1)} seconds. Captions are lowercased and punctuation-normalized; vocabulary words occurring fewer than five times map to UNK."
+  method=f"A frozen ImageNet-pretrained ResNet50 extracts image features once per image; a trained LSTM decoder learns captions for ten epochs. A pretrained Salesforce BLIP base model is evaluated on the identical untouched test split. Device: {hist['device']}; training time {fmt(hist['training_seconds'],1)} seconds. Captions are lowercased and punctuation-normalized; vocabulary words occurring fewer than five times map to UNK."
   results="Both systems are evaluated against the five human references per image with smoothed corpus BLEU-1 through BLEU-4. These metrics are task-specific and should not be compared directly with scores produced by other tokenizers or evaluation pipelines."
-  imgs=["caption_length_distribution.png"]
+  imgs=["caption_length_distribution.png","training_loss.png"]
   statsline=f"Total images {stats['train_images']+stats['validation_images']+stats['test_images']}; training captions {stats['total_captions']}; train loss last epoch {fmt(hist['train_loss'][-1])}."
   refs="Hodosh, M., Young, P. and Hockenmaier, J. (2013), Framing Image Description as a Ranking Task, Journal of Artificial Intelligence Research 47, 853–899; Flickr8k CC0-1.0 repack, intro/flickr8k."
  else:raise ValueError(task)
