@@ -1,18 +1,18 @@
-name: Python syntax check
+name: Python and notebook structure checks
 on:
   push:
     branches: [main]
   pull_request:
     branches: [main]
 jobs:
-  compile:
+  validation:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
-      - name: Compile task scripts
+      - name: Compile all task scripts
         run: |
           python -m py_compile A1_Breast_Cancer_Diagnosis/A1_run.py
           python -m py_compile A2_Concrete_Strength/A2_run.py
@@ -23,3 +23,29 @@ jobs:
           python -m py_compile C1_English_Urdu_Translation/C1_run.py
           python -m py_compile C2_XSum_Summarisation/C2_run.py
           python -m py_compile C3_Flickr8k_Captioning/C3_run.py
+      - name: Validate notebook JSON and required task files
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          tasks = [
+              ("A1_Breast_Cancer_Diagnosis", "A1"),
+              ("A2_Concrete_Strength", "A2"),
+              ("A3_Dry_Bean", "A3"),
+              ("B1_Fake_Job_Postings", "B1"),
+              ("B2_Wine_Reviews", "B2"),
+              ("B3_Clothing_Reviews", "B3"),
+              ("C1_English_Urdu_Translation", "C1"),
+              ("C2_XSum_Summarisation", "C2"),
+              ("C3_Flickr8k_Captioning", "C3"),
+          ]
+          for folder, task in tasks:
+              root = Path(folder)
+              notebook = json.loads((root / f"{task}_notebook.ipynb").read_text())
+              assert notebook["nbformat"] == 4
+              assert notebook["cells"], f"{task}: notebook has no cells"
+              assert (root / f"{task}_run.py").is_file()
+              assert (root / "data/README.md").is_file()
+              assert (root / "report/source/report.tex").is_file()
+              print(f"{task}: notebook JSON and required files OK")
+          PY
