@@ -8,7 +8,8 @@ from torch import nn
 from torch.utils.data import Dataset,DataLoader
 from torchvision import models,transforms
 from PIL import Image
-from nltk.translate.bleu_score import corpus_bleu,SmoothingFunction\nfrom transformers import BlipProcessor,BlipForConditionalGeneration
+from nltk.translate.bleu_score import corpus_bleu,SmoothingFunction
+from transformers import BlipProcessor,BlipForConditionalGeneration
 SEED=42;random.seed(SEED);np.random.seed(SEED);torch.manual_seed(SEED)
 ROOT=Path(__file__).resolve().parent;D=ROOT/"data";O=ROOT/"outputs";F=ROOT/"figures";O.mkdir(exist_ok=True);F.mkdir(exist_ok=True)
 # Use the public Flickr8k CC0 repack with explicit 6k/1k/1k image splits.
