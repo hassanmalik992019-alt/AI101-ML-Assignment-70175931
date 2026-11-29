@@ -23,10 +23,13 @@ jobs:
           python-version: "3.11"
           cache: pip
       - name: Install CPU experiment dependencies
-        run: python -m pip install --upgrade pip numpy pandas matplotlib datasets transformers torchvision torch nltk pillow reportlab
+        run: python -m pip install --upgrade pip nbconvert ipykernel numpy pandas matplotlib datasets transformers torchvision torch nltk pillow reportlab
       - name: Run full Flickr8k training and test evaluation
         working-directory: C3_Flickr8k_Captioning
         run: python C3_run.py
+      - name: Execute C3 notebook and save cell outputs
+        working-directory: C3_Flickr8k_Captioning
+        run: jupyter nbconvert --to notebook --execute --inplace --ExecutePreprocessor.timeout=3600 C3_notebook.ipynb
       - name: Generate two-column PDF report from real outputs
         working-directory: C3_Flickr8k_Captioning
         run: python ../build_reports.py C3
@@ -35,7 +38,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add C3_Flickr8k_Captioning/outputs/*.json C3_Flickr8k_Captioning/outputs/*.csv C3_Flickr8k_Captioning/figures/ C3_Flickr8k_Captioning/report/70175931_C3_Report.pdf
+          git add C3_Flickr8k_Captioning/outputs/*.json C3_Flickr8k_Captioning/outputs/*.csv C3_Flickr8k_Captioning/figures/ C3_Flickr8k_Captioning/C3_notebook.ipynb C3_Flickr8k_Captioning/report/70175931_C3_Report.pdf
           if ! git diff --cached --quiet; then
             git commit -m "Add verified C3 captioning results [skip ci]"
             git push
