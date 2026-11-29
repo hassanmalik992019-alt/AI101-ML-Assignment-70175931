@@ -28,7 +28,7 @@ df["review_word_count"]=df["Review Text"].astype(str).str.split().str.len()
 fig,ax=plt.subplots(figsize=(6,4));ax.bar(dist.index.astype(str),dist.values);ax.set(xlabel="Star rating",ylabel="Number of reviews",title="Rating class distribution");fig.tight_layout();fig.savefig(F/"rating_distribution.png",dpi=160);plt.close(fig)
 fig,ax=plt.subplots(figsize=(6,4));ax.hist(df.review_word_count,bins=40);ax.set(xlabel="Review words",ylabel="Frequency",title="Review length distribution");fig.tight_layout();fig.savefig(F/"review_length_distribution.png",dpi=160);plt.close(fig)
 df["__text__"]=(df.get("Title",pd.Series("",index=df.index)).fillna("").astype(str)+" "+df["Review Text"].fillna("").astype(str)).str.strip()
-y=df["Rating"].astype(int); forbidden=["Recommended IND","Rating","Review Text","Title","__text__","Unnamed: 0"]
+y=df["Rating"].astype(int); forbidden=["Recommended IND","Rating","Review Text","Title","__text__","Unnamed: 0","row_id"]
 X=df.drop(columns=forbidden,errors="ignore")
 if "Positive Feedback Count" in X:X["Positive Feedback Count"]=np.log1p(X["Positive Feedback Count"].fillna(0))
 X["__text__"]=df["__text__"]
