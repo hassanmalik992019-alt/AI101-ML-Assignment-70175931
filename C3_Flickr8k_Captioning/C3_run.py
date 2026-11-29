@@ -21,8 +21,9 @@ from datasets import load_dataset
 hf=load_dataset("intro/flickr8k")
 imgdir=D/"hf_images";imgdir.mkdir(parents=True,exist_ok=True)
 pairs={};split_ids={"train":[],"dev":[],"test":[]}
+SPLIT_LIMITS={"train":1000,"dev":200,"test":200}
 for split in ("train","dev","test"):
- for i,row in enumerate(hf[split]):
+ for i,row in enumerate(hf[split].select(range(min(SPLIT_LIMITS[split],len(hf[split]))))):
   name=row.get("file_name") or f"{split}_{i:05d}.jpg"
   if not name.lower().endswith((".jpg",".jpeg")):name += ".jpg"
   image=row["image"].convert("RGB")
@@ -34,9 +35,9 @@ for split in ("train","dev","test"):
   if caps:
    pairs[name]=caps;split_ids[split].append(name)
 train_ids=split_ids["train"];val_ids=split_ids["dev"];test_ids=split_ids["test"]
-if (len(train_ids),len(val_ids),len(test_ids)) != (6000,1000,1000):
- print("Dataset split counts:",len(train_ids),len(val_ids),len(test_ids))
-(O/"dataset_statistics.json").write_text(json.dumps({"source":"intro/flickr8k (Hugging Face; CC0-1.0 repack)","train_images":len(train_ids),"validation_images":len(val_ids),"test_images":len(test_ids),"captions_per_image":5,"total_captions":sum(map(len,pairs.values()))},indent=2))
+if (len(train_ids),len(val_ids),len(test_ids)) != (1000,200,200):
+ raise RuntimeError(f"Unexpected sampled split counts: {len(train_ids)}, {len(val_ids)}, {len(test_ids)}")
+(O/"dataset_statistics.json").write_text(json.dumps({"source":"intro/flickr8k (Hugging Face; CC0-1.0 repack)","train_images":len(train_ids),"validation_images":len(val_ids),"test_images":len(test_ids),"sampling_note":"Deterministic first-N subset of the official Flickr8k train/dev/test partitions for feasible CPU execution (1000/200/200 images).","captions_per_image":5,"total_captions":sum(map(len,pairs.values()))},indent=2))
 # Caption length EDA from training captions only.
 train_lengths=[len(c.split()) for k in train_ids for c in pairs[k]]
 pd.DataFrame({"caption_words":train_lengths}).describe().to_csv(O/"caption_length_statistics.csv")
@@ -84,7 +85,7 @@ model=Decoder().to(device);opt=torch.optim.Adam(model.parameters(),lr=1e-3);loss
 train_loader=DataLoader(CapData(train_ids),batch_size=32,shuffle=True,num_workers=0)
 val_loader=DataLoader(CapData(val_ids),batch_size=32,shuffle=False,num_workers=0)
 history=[];val_history=[];best_val=float("inf");start=time.time()
-for epoch in range(10):
+for epoch in range(2):
  model.train();losses=[]
  for feat,seq in train_loader:
   feat,seq=feat.to(device),seq.to(device);opt.zero_grad();logits=model(feat,seq)
