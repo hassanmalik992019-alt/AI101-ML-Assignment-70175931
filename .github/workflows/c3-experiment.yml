@@ -41,7 +41,13 @@ jobs:
           git add C3_Flickr8k_Captioning/outputs/*.json C3_Flickr8k_Captioning/outputs/*.csv C3_Flickr8k_Captioning/figures/ C3_Flickr8k_Captioning/C3_notebook.ipynb C3_Flickr8k_Captioning/report/70175931_C3_Report.pdf
           if ! git diff --cached --quiet; then
             git commit -m "Add verified C3 captioning results [skip ci]"
-            git push
+            for attempt in 1 2 3 4 5; do
+              git fetch origin main
+              git rebase origin/main
+              if git push; then exit 0; fi
+              sleep 3
+            done
+            exit 1
           fi
       - name: Upload C3 outputs
         if: always()
