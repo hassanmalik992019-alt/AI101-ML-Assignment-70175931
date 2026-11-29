@@ -94,7 +94,7 @@ def make(task):
  sec("7. Conclusion",{"A2":"The selected model's held-out metrics quantify prediction accuracy on the fixed test split. The residual and feature-ablation outputs should be used to discuss generalization and the contribution of engineered inputs.","B3":"The validation-selected classifier was evaluated on a separate test set. Macro-F1 and ordinal MAE jointly describe class balance and rating-distance errors; confusion-matrix patterns identify common rating confusions.","C3":"The comparison measures caption overlap against multiple human references. BLEU does not fully capture semantic correctness, so example captions and qualitative error inspection remain important."}[task])
  sec("AI Use Disclosure","ChatGPT assisted with code drafting, experiment workflow and report generation. Metrics and plots in this document are read from the task's executed output files. The student must review the code, verify the results and be prepared to explain the methodology; this report does not claim independent student verification.")
  sec("References",esc(refs))
- dest=report/"70175931_"+task+"_Report.pdf";dest.parent.mkdir(parents=True,exist_ok=True)
+ dest=report/("70175931_"+task+"_Report.pdf");dest.parent.mkdir(parents=True,exist_ok=True)
  doc=TwoColumnDoc(str(dest));doc.build(story)
  if doc.page>2:raise RuntimeError(f'Report exceeds two pages: {doc.page}')
  print(dest)
