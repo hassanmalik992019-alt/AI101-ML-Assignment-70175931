@@ -71,7 +71,7 @@ class CapData(Dataset):
  def __init__(self,keys):self.items=[(k,c) for k in keys for c in pairs[k]]
  def __len__(self):return len(self.items)
  def __getitem__(self,i):
-  k,c=self.items[i];im=Image.open(imgdir/k).convert("RGB")
+  k,c=self.items[i]
   ids=[1]+[vocab.get(w,3) for w in c.split()[:MAXLEN-2]]+[2]
   ids=ids+[0]*(MAXLEN-len(ids))
   return feat_cache[feature_index[k]],torch.tensor(ids)
@@ -83,15 +83,25 @@ class Decoder(nn.Module):
 model=Decoder().to(device);opt=torch.optim.Adam(model.parameters(),lr=1e-3);lossfn=nn.CrossEntropyLoss(ignore_index=0)
 train_loader=DataLoader(CapData(train_ids),batch_size=32,shuffle=True,num_workers=0)
 val_loader=DataLoader(CapData(val_ids),batch_size=32,shuffle=False,num_workers=0)
-history=[];start=time.time()
+history=[];val_history=[];best_val=float("inf");start=time.time()
 for epoch in range(10):
  model.train();losses=[]
  for feat,seq in train_loader:
   feat,seq=feat.to(device),seq.to(device);opt.zero_grad();logits=model(feat,seq)
   loss=lossfn(logits.reshape(-1,V),seq[:,1:].reshape(-1));loss.backward();nn.utils.clip_grad_norm_(model.parameters(),1.0);opt.step();losses.append(loss.item())
- history.append(float(np.mean(losses)));print("epoch",epoch+1,"loss",history[-1])
-torch.save(model.state_dict(),O/"cnn_lstm_decoder.pt")
-(O/"training_history.json").write_text(json.dumps({"train_loss":history,"seconds":time.time()-start,"device":device,"split_images":{"train":len(train_ids),"validation":len(val_ids),"test":len(test_ids)}},indent=2))
+ model.eval();v_losses=[]
+ with torch.no_grad():
+  for feat,seq in val_loader:
+   feat,seq=feat.to(device),seq.to(device);logits=model(feat,seq)
+   v_losses.append(lossfn(logits.reshape(-1,V),seq[:,1:].reshape(-1)).item())
+ train_loss=float(np.mean(losses));val_loss=float(np.mean(v_losses))
+ history.append(train_loss);val_history.append(val_loss);print("epoch",epoch+1,"train",train_loss,"validation",val_loss)
+ if val_loss<best_val:
+  best_val=val_loss;torch.save(model.state_dict(),O/"cnn_lstm_decoder.pt")
+(O/"training_history.json").write_text(json.dumps({"train_loss":history,"validation_loss":val_history,"best_validation_loss":best_val,"training_seconds":time.time()-start,"device":device,"split_images":{"train":len(train_ids),"validation":len(val_ids),"test":len(test_ids)}},indent=2))
+model.load_state_dict(torch.load(O/"cnn_lstm_decoder.pt",map_location=device))
+fig,ax=plt.subplots(figsize=(6,4));ax.plot(range(1,len(history)+1),history,label="Train");ax.plot(range(1,len(val_history)+1),val_history,label="Validation");ax.set(xlabel="Epoch",ylabel="Cross-entropy loss",title="CNN-LSTM training history");ax.legend();fig.tight_layout();fig.savefig(F/"training_loss.png",dpi=160);plt.close(fig)
+model.eval()
 def decode(image_id):
  feat=feat_cache[feature_index[image_id]].to(device)
  h=torch.tanh(model.init(feat)).unsqueeze(0);c=torch.zeros_like(h);word=1;out=[]
