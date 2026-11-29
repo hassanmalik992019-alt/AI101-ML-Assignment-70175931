@@ -86,6 +86,7 @@ err.groupby(pd.cut(err.age_days,[0,7,28,90,365,10000],include_lowest=True)).abso
 raw_model=fitted[best_name]
 raw_train=Xraw.loc[Xtr.index];raw_test=Xraw.loc[Xte.index]
 # Refit the selected estimator family and its selected hyperparameters on raw features.
+raw_train=Xraw.loc[Xtr.index];raw_test=Xraw.loc[Xte.index]
 raw_steps=[("impute",SimpleImputer())]
 if best_name=="PolynomialRidge":
     raw_steps += [("poly",PolynomialFeatures(include_bias=False,degree=best.named_steps["poly"].degree)),("scale",StandardScaler())]
