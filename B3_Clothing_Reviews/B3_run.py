@@ -1,0 +1,48 @@
+"""B3 clothing review ratings; place Kaggle CSV in data/."""
+from pathlib import Path
+import json
+import numpy as np,pandas as pd
+import matplotlib;matplotlib.use("Agg")
+import matplotlib.pyplot as plt
+from sklearn.model_selection import train_test_split
+from sklearn.compose import ColumnTransformer
+from sklearn.pipeline import Pipeline
+from sklearn.preprocessing import OneHotEncoder,StandardScaler
+from sklearn.impute import SimpleImputer
+from sklearn.feature_extraction.text import TfidfVectorizer
+from sklearn.linear_model import LogisticRegression
+from sklearn.svm import LinearSVC
+from sklearn.ensemble import RandomForestClassifier
+from sklearn.metrics import accuracy_score,f1_score,mean_absolute_error,confusion_matrix
+SEED=42;ROOT=Path(__file__).resolve().parent;D=ROOT/"data";O=ROOT/"outputs";F=ROOT/"figures";O.mkdir(exist_ok=True);F.mkdir(exist_ok=True)
+paths=list(D.glob("*.csv"))
+if not paths: raise FileNotFoundError("Download nicapotato/womens-ecommerce-clothing-reviews CSV into data/.")
+df=pd.read_csv(paths[0]);df=df.dropna(subset=["Review Text"]).copy()
+df["__text__"]=(df.get("Title",pd.Series("",index=df.index)).fillna("").astype(str)+" "+df["Review Text"].fillna("").astype(str)).str.strip()
+y=df["Rating"].astype(int); forbidden=["Recommended IND","Rating","Review Text","Title","__text__","Unnamed: 0"]
+X=df.drop(columns=forbidden,errors="ignore")
+if "Positive Feedback Count" in X:X["Positive Feedback Count"]=np.log1p(X["Positive Feedback Count"].fillna(0))
+X["__text__"]=df["__text__"]
+cat=[c for c in X.select_dtypes(include=["object","category"]).columns if c!="__text__"];num=[c for c in X.columns if c not in cat+["__text__"]]
+tr,tmp,ytr,ytmp=train_test_split(X,y,test_size=.30,random_state=SEED,stratify=y)
+va,te,yv,yte=train_test_split(tmp,ytmp,test_size=.50,random_state=SEED,stratify=ytmp)
+def prep(mode):
+ parts=[]
+ if mode in ("structured","combined"):
+  if num:parts.append(("num",Pipeline([("imp",SimpleImputer(strategy="median",add_indicator=True)),("scale",StandardScaler(with_mean=False))]),num))
+  if cat:parts.append(("cat",Pipeline([("imp",SimpleImputer(strategy="most_frequent")),("oh",OneHotEncoder(handle_unknown="ignore",min_frequency=5))]),cat))
+ if mode in ("text","combined"):parts.append(("text",TfidfVectorizer(max_features=20000,ngram_range=(1,2),min_df=2),"__text__"))
+ return ColumnTransformer(parts)
+rows=[]
+for mode in ["structured","text","combined"]:
+ for name,est in [("LogisticRegression",LogisticRegression(max_iter=2500,class_weight="balanced")),("LinearSVC",LinearSVC(class_weight="balanced"))]:
+  p=Pipeline([("features",prep(mode)),("model",est)]);p.fit(tr,ytr);pred=p.predict(te)
+  rows.append({"features":mode,"model":name,"accuracy":accuracy_score(yte,pred),"macro_f1":f1_score(yte,pred,average="macro"),"weighted_f1":f1_score(yte,pred,average="weighted"),"ordinal_mae":mean_absolute_error(yte,pred)})
+res=pd.DataFrame(rows);res.to_csv(O/"ablation_model_comparison.csv",index=False)
+bestrow=res.sort_values("macro_f1",ascending=False).iloc[0];metrics=bestrow.to_dict()
+est=LogisticRegression(max_iter=2500,class_weight="balanced") if bestrow.model=="LogisticRegression" else LinearSVC(class_weight="balanced")
+p=Pipeline([("features",prep(bestrow.features)),("model",est)]).fit(tr,ytr);pred=p.predict(te)
+metrics["confusion_matrix"]=confusion_matrix(yte,pred,labels=[1,2,3,4,5]).tolist()
+( O/"final_metrics.json").write_text(json.dumps(metrics,indent=2))
+fig,ax=plt.subplots(figsize=(6,5));ax.imshow(metrics["confusion_matrix"]);ax.set(xticks=range(5),xticklabels=range(1,6),yticks=range(5),yticklabels=range(1,6),xlabel="Predicted rating",ylabel="True rating",title="5-class confusion matrix");fig.tight_layout();fig.savefig(F/"confusion_matrix.png",dpi=160);plt.close(fig)
+print(res.to_string(index=False));print(json.dumps(metrics,indent=2))
