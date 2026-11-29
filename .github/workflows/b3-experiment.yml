@@ -1,0 +1,32 @@
+name: B3 clothing reviews experiment
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "B3_Clothing_Reviews/**"
+      - "requirements.txt"
+      - ".github/workflows/b3-experiment.yml"
+jobs:
+  train:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - name: Install B3 dependencies
+        run: python -m pip install --upgrade pip numpy pandas scikit-learn matplotlib datasets pyarrow
+      - name: Run B3 experiment using public CC0 dataset
+        working-directory: B3_Clothing_Reviews
+        run: python B3_run.py
+      - name: Upload B3 outputs and figures
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: B3-experiment-results
+          path: |
+            B3_Clothing_Reviews/outputs/
+            B3_Clothing_Reviews/figures/
+          if-no-files-found: warn
