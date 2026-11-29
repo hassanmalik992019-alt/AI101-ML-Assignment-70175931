@@ -5,6 +5,7 @@ on:
     paths:
       - "C3_Flickr8k_Captioning/**"
       - "requirements.txt"
+      - "build_reports.py"
       - ".github/workflows/c3-experiment.yml"
 permissions:
   contents: write
