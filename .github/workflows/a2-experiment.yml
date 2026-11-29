@@ -41,7 +41,13 @@ jobs:
           git add A2_Concrete_Strength/outputs/ A2_Concrete_Strength/figures/ A2_Concrete_Strength/A2_notebook.ipynb A2_Concrete_Strength/report/70175931_A2_Report.pdf
           if ! git diff --cached --quiet; then
             git commit -m "Add verified A2 experiment results [skip ci]"
-            git push
+            for attempt in 1 2 3 4 5; do
+              git fetch origin main
+              git rebase origin/main
+              if git push; then exit 0; fi
+              sleep 3
+            done
+            exit 1
           fi
       - name: Upload A2 outputs and figures
         if: always()
