@@ -8,6 +8,9 @@ on:
       - ".github/workflows/b3-experiment.yml"
 permissions:
   contents: write
+concurrency:
+  group: b3-experiment-${{ github.workflow }}
+  cancel-in-progress: true
 jobs:
   train:
     runs-on: ubuntu-latest
